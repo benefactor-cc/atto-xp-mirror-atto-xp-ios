@@ -7,6 +7,26 @@ Swift/UIKit native adapter for compiled AttoLang guest code.
 
 ## Scope
 
+## Strict compiler-generated IR input
+
+Normal development builds may use checked-in vendored LLVM IR. For a release
+or compiler-backed integration run, supply **all** of:
+
+```sh
+AXP_REQUIRE_PINNED_GUEST=1 \
+AXP_GUEST_LL=/absolute/path/to/counter.ll \
+AXP_GUEST_LL_SHA256=<64-lowercase-hex-SHA256> \
+AXP_APP_NAME=counter AXP_ACTION=smoke bash scripts/build-sim.sh
+```
+
+The platform script checks the IR bytes before and after building and will
+not silently fall back to `vendor/attoxp/atto-xp-examples/guest/*.ll` in
+strict mode. `bash tests/pinned_guest_ir.test.sh` exercises missing, stale,
+symlink, and malformed digest denials without Xcode. A verified IR digest is
+**not** proof of who compiled it: pair it with pinned compiler source,
+signed builder provenance, and executed simulator receipts.
+
+
 UIKit main-thread dispatch, opaque native handle mapping, scene lifecycle, OS entitlements and permissions, signed-bundle release restrictions.
 
 ## First AttoLang source
