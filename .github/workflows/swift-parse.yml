@@ -55,6 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p .build
           rustc --edition=2021 -D warnings tests/ios_callback_origin_adapter_source_test.rs -o .build/ios-origin-test
           ./.build/ios-origin-test 2>&1 | tee .build/origin-adapter-source.log
           grep -Fx 'AXP_IOS_ORIGIN_PRODUCTION_WIRING_SOURCE_PASS' .build/origin-adapter-source.log
