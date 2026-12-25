@@ -9,6 +9,8 @@ app="${AXP_APP_NAME:-counter}"
 guest="${AXP_GUEST_LL:-$vendor/atto-xp-examples/guest/$app.ll}"
 smoke_c="${AXP_SMOKE_C:-$vendor/atto-xp-examples/apps/$app/smoke.c}"
 action="${AXP_ACTION:-build}"
+# Strict consumer mode refuses implicit vendored IR and verifies exact bytes.
+bash "$root/scripts/verify-pinned-guest.sh"
 out="${AXP_OUT:-$root/.build/ios-sim/$app}"
 mkdir -p "$out"
 
@@ -40,6 +42,8 @@ xcrun --sdk iphonesimulator swiftc -parse-as-library -O -swift-version 5 \
   "${objects[@]}" -o "$bundle/$app"
 sed "s/__APP__/$app/g" "$root/app/Info.plist" > "$bundle/Info.plist"
 codesign --force --sign - "$bundle"
+# Recheck the exact compiler guest bytes after the platform build.
+bash "$root/scripts/verify-pinned-guest.sh"
 echo "built $bundle"
 
 if [ "$action" = build ]; then exit 0; fi
